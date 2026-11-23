@@ -1,4 +1,8 @@
-farm_produce_marketplace
+farm_produce_marketplace/accounts
+farm_produce_marketplace/catalog
+farm_produce_marketplace/commerce
+farm_produce_marketplace/delivery
+
 staticfiles/
 mediafiles/
 
