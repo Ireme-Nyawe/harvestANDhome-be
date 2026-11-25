@@ -89,6 +89,7 @@ def admin_users_by_role(request):
     )
 
 
+@extend_schema(responses=UserSerializer(many=True))
 @api_view(['GET'])
 @permission_classes([IsAdmin])
 def pending_sellers(request):
@@ -99,6 +100,7 @@ def pending_sellers(request):
     return Response(UserSerializer(users, many=True).data)
 
 
+@extend_schema(request=None, responses=UserSerializer)
 @api_view(['POST'])
 @permission_classes([IsAdmin])
 def approve_seller(request, user_id):
