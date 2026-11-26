@@ -168,6 +168,26 @@ SIMPLE_JWT = {
 SPECTACULAR_SETTINGS = {
     'TITLE': 'Farm Produce Marketplace API',
     'VERSION': '1.0.0',
+    'ENUM_NAME_OVERRIDES': {
+        'UserStatusEnum': [
+            ('PENDING_APPROVAL', 'Pending approval'),
+            ('ACTIVE', 'Active'),
+            ('INACTIVE', 'Inactive'),
+        ],
+        'OrderStatusEnum': [
+            ('PENDING', 'Pending'),
+            ('ACCEPTED', 'Accepted'),
+            ('REJECTED', 'Rejected'),
+            ('ASSIGNED', 'Assigned'),
+            ('COMPLETED', 'Completed'),
+        ],
+        'DeliveryStatusEnum': [
+            ('ASSIGNED', 'Assigned'),
+            ('ON_WAY', 'On way'),
+            ('DELIVERED', 'Delivered'),
+            ('REJECTED', 'Rejected'),
+        ],
+    },
 }
 
 EMAIL_BACKEND = env(
@@ -186,4 +206,4 @@ DEFAULT_FROM_EMAIL = env(
 
 SUPABASE_URL = env('SUPABASE_URL', default='')
 SUPABASE_SERVICE_ROLE_KEY = env('SUPABASE_SERVICE_ROLE_KEY', default='')
-SUPABASE_STORAGE_BUCKET = env('SUPABASE_STORAGE_BUCKET', default='product-images')
+SUPABASE_STORAGE_BUCKET = env('SUPABASE_STORAGE_BUCKET', default='product_images')
