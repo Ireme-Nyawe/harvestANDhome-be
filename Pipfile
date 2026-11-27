@@ -15,6 +15,8 @@ supabase = "*"
 pillow = "*"
 environ = "*"
 django-environ = "*"
+gunicorn = "*"
+whitenoise = "*"
 
 [dev-packages]
 
