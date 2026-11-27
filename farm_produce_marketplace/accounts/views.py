@@ -12,7 +12,9 @@ from .permissions import IsAdmin, IsSeller
 from .serializers import (
     AdminUsersByRoleSerializer,
     DelivererCreateSerializer,
+    PasswordPairSerializer,
     RegisterSerializer,
+    SelfPasswordChangeSerializer,
     SellerWithDeliverersSerializer,
     UserSerializer,
 )
@@ -59,6 +61,76 @@ def me(request):
     serializer.is_valid(raise_exception=True)
     serializer.save()
     return Response(serializer.data)
+
+
+@extend_schema(
+    request=SelfPasswordChangeSerializer,
+    responses={204: None},
+    description='Change your password after verifying your current password.',
+)
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def change_my_password(request):
+    serializer = SelfPasswordChangeSerializer(
+        data=request.data,
+        context={'user': request.user},
+    )
+    serializer.is_valid(raise_exception=True)
+    request.user.set_password(serializer.validated_data['new_password'])
+    request.user.save(update_fields=['password'])
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(
+    request=PasswordPairSerializer,
+    responses={204: None},
+    description='Reset a seller or buyer password. Available to administrators.',
+)
+@api_view(['POST'])
+@permission_classes([IsAdmin])
+def admin_reset_user_password(request, user_id):
+    user = User.objects.filter(
+        id=user_id,
+        role__in=(User.Role.SELLER, User.Role.BUYER),
+    ).first()
+    if user is None:
+        return Response(
+            {'detail': 'User not found.'},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+    return _reset_password(request, user)
+
+
+@extend_schema(
+    request=PasswordPairSerializer,
+    responses={204: None},
+    description='Reset the password of one of your deliverers.',
+)
+@api_view(['POST'])
+@permission_classes([IsSeller])
+def seller_reset_deliverer_password(request, user_id):
+    user = User.objects.filter(
+        id=user_id,
+        role=User.Role.DELIVERER,
+        seller=request.user,
+    ).first()
+    if user is None:
+        return Response(
+            {'detail': 'Deliverer not found.'},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+    return _reset_password(request, user)
+
+
+def _reset_password(request, user):
+    serializer = PasswordPairSerializer(
+        data=request.data,
+        context={'user': user},
+    )
+    serializer.is_valid(raise_exception=True)
+    user.set_password(serializer.validated_data['new_password'])
+    user.save(update_fields=['password'])
+    return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @extend_schema(

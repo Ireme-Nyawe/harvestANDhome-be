@@ -26,6 +26,37 @@ class AdminUsersByRoleSerializer(serializers.Serializer):
     buyers = UserSerializer(many=True)
 
 
+class PasswordPairSerializer(serializers.Serializer):
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False)
+    confirm_new_password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+    )
+
+    def validate_new_password(self, value):
+        validate_password(value, user=self.context.get('user'))
+        return value
+
+    def validate(self, attrs):
+        if attrs['new_password'] != attrs['confirm_new_password']:
+            raise serializers.ValidationError({
+                'confirm_new_password': 'Passwords do not match.',
+            })
+        return attrs
+
+
+class SelfPasswordChangeSerializer(PasswordPairSerializer):
+    current_password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+    )
+
+    def validate_current_password(self, value):
+        if not self.context['user'].check_password(value):
+            raise serializers.ValidationError('Current password is incorrect.')
+        return value
+
+
 class DelivererCreateSerializer(serializers.Serializer):
     first_name = serializers.CharField(max_length=100)
     last_name = serializers.CharField(max_length=100)
