@@ -6,7 +6,7 @@ backend. It supports role-based accounts, produce listings, order checkout,
 seller-managed delivery assignment, and delivery status tracking. The API is
 designed to be consumed by the [integrated frontend repository](https://github.com/Ireme-Nyawe/harvestANDhome-fe).
 
-The project name, Harvest and Home, reflects the team's chosen identity for the
+The project name, Harvest and Home, reflects the  chosen identity for the
 assigned farm produce marketplace.
 
 ## Architecture
