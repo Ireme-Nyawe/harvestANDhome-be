@@ -124,6 +124,17 @@ The command validates passwords and does not overwrite existing passwords
 unless `--reset-existing-passwords` is explicitly supplied. Do not use demo
 accounts or credentials in production.
 
+To delete all database records and recreate only the demo users, run:
+
+```powershell
+cd farm_produce_marketplace
+python manage.py reset_and_seed_users
+```
+
+The command validates all six seed passwords before clearing anything, then
+prompts you to confirm the database flush. It preserves the database schema and
+migration history. Do not run it against a production database.
+
 ## API usage
 
 All API routes are prefixed with `/api/`. Unless an endpoint is public, send the

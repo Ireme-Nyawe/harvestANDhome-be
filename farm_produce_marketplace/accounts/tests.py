@@ -1,7 +1,24 @@
+from unittest import mock
+
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core.management.base import CommandError
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
+
+from accounts.management.commands.reset_and_seed_users import Command
+
+
+class ResetAndSeedUsersCommandTests(SimpleTestCase):
+    @mock.patch.dict('os.environ', {'SEED_ADMIN_PASSWORD': ''})
+    @mock.patch(
+        'accounts.management.commands.reset_and_seed_users.call_command'
+    )
+    def test_missing_password_does_not_flush_database(self, call_command):
+        with self.assertRaises(CommandError):
+            Command().handle()
+
+        call_command.assert_not_called()
 
 
 class PasswordManagementTests(TestCase):
